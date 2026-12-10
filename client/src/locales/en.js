@@ -6,6 +6,14 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
+    reports: 'Reports',
+    sections: {
+      operations: 'Operations',
+      analytics: 'Analytics'
+    },
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -126,6 +134,45 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    },
+    submittedOrders: {
+      title: 'Submitted Orders',
+      description: 'Restocking orders placed from the Restocking tab',
+      submitted: 'Submitted',
+      leadTime: 'Lead Time',
+      leadTimeDays: '{days} days'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Recommend what to restock from the demand forecast within your budget',
+    budget: 'Budget',
+    budgetHint: 'Set your available budget. Items with the largest forecasted demand increase are funded first.',
+    maxBudget: 'Cost to cover every increase: {amount}',
+    filtersNote: 'Demand forecasts are not split by warehouse or category, so the global filters do not apply here.',
+    totalCost: 'Order Total',
+    remaining: 'Remaining Budget',
+    itemsToRestock: 'Items to Restock',
+    recommendations: 'Recommended Items',
+    noRecommendations: 'Increase the budget to see recommendations.',
+    partial: 'Partial',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderPlaced: 'Order {number} submitted. Expected delivery in {days} days.',
+    viewOrders: 'View in Orders',
+    orderFailed: 'Could not place the order: {message}',
+    table: {
+      item: 'Item',
+      sku: 'SKU',
+      trend: 'Trend',
+      demandIncrease: 'Demand Increase',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      supplier: 'Supplier',
+      leadTime: 'Lead Time'
     }
   },
 

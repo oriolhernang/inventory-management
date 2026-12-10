@@ -1,7 +1,9 @@
 <template>
-  <div class="language-switcher">
+  <div :class="['language-switcher', { 'in-sidebar': inSidebar, collapsed }]">
     <button
       class="language-button"
+      :title="collapsed ? localeName : null"
+      :aria-label="collapsed ? localeName : null"
       @click="toggleDropdown"
       @blur="handleBlur"
     >
@@ -17,8 +19,9 @@
         <path d="M10 3C10 3 7.5 5.5 7.5 10C7.5 14.5 10 17 10 17" stroke="currentColor" stroke-width="1.5"/>
         <path d="M10 3C10 3 12.5 5.5 12.5 10C12.5 14.5 10 17 10 17" stroke="currentColor" stroke-width="1.5"/>
       </svg>
-      <span class="language-label">{{ localeName }}</span>
+      <span v-if="!collapsed" class="language-label">{{ localeName }}</span>
       <svg
+        v-if="!collapsed"
         class="chevron"
         :class="{ 'chevron-open': isDropdownOpen }"
         width="16"
@@ -57,6 +60,13 @@
 <script setup>
 import { ref } from 'vue'
 import { useI18n } from '../composables/useI18n'
+
+// inSidebar: dark variant whose dropdown opens upward (it sits at the bottom of the sidebar).
+// collapsed: icon-only button; the dropdown opens to the right of the narrow sidebar.
+defineProps({
+  inSidebar: { type: Boolean, default: false },
+  collapsed: { type: Boolean, default: false }
+})
 
 const { currentLocale, setLocale, availableLocales, localeName } = useI18n()
 
@@ -179,5 +189,47 @@ const selectLanguage = (locale) => {
 .check-icon {
   color: #2563eb;
   flex-shrink: 0;
+}
+
+/* Sidebar variant */
+.in-sidebar .language-button {
+  width: 100%;
+  background: transparent;
+  border-color: transparent;
+  color: var(--sidebar-text);
+  padding: 0.5rem 0.75rem;
+}
+
+.in-sidebar .language-button:hover {
+  background: var(--sidebar-hover);
+  border-color: transparent;
+  color: var(--sidebar-text-active);
+}
+
+.in-sidebar .globe-icon,
+.in-sidebar .chevron {
+  color: currentColor;
+}
+
+.in-sidebar .language-label {
+  flex: 1;
+  text-align: left;
+}
+
+.in-sidebar .dropdown-menu {
+  top: auto;
+  bottom: calc(100% + 0.5rem);
+  right: auto;
+  left: 0;
+}
+
+.in-sidebar.collapsed .language-button {
+  justify-content: center;
+  padding: 0.5rem 0;
+}
+
+.in-sidebar.collapsed .dropdown-menu {
+  bottom: 0;
+  left: calc(100% + 0.75rem);
 }
 </style>

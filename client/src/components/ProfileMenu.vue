@@ -1,15 +1,18 @@
 <template>
-  <div class="profile-menu">
+  <div :class="['profile-menu', { 'in-sidebar': inSidebar, collapsed }]">
     <button
       class="profile-button"
+      :title="collapsed ? currentUser.name : null"
+      :aria-label="collapsed ? currentUser.name : null"
       @click="toggleDropdown"
       @blur="handleBlur"
     >
       <div class="avatar">
         {{ getInitials(currentUser.name) }}
       </div>
-      <span class="profile-name">{{ currentUser.name }}</span>
+      <span v-if="!collapsed" class="profile-name">{{ currentUser.name }}</span>
       <svg
+        v-if="!collapsed"
         class="chevron"
         :class="{ 'chevron-open': isDropdownOpen }"
         width="16"
@@ -77,6 +80,13 @@
 import { ref, computed } from 'vue'
 import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
+
+// inSidebar: dark variant whose dropdown opens upward (it sits at the bottom of the sidebar).
+// collapsed: avatar-only button; the dropdown opens to the right of the narrow sidebar.
+defineProps({
+  inSidebar: { type: Boolean, default: false },
+  collapsed: { type: Boolean, default: false }
+})
 
 const { currentUser, logout, getInitials } = useAuth()
 const { t } = useI18n()
@@ -277,5 +287,48 @@ const handleLogout = () => {
   border-radius: 12px;
   min-width: 20px;
   text-align: center;
+}
+
+/* Sidebar variant */
+.in-sidebar .profile-button {
+  width: 100%;
+  background: transparent;
+  border-color: transparent;
+  padding: 0.5rem 0.75rem;
+}
+
+.in-sidebar .profile-button:hover {
+  background: var(--sidebar-hover);
+  border-color: transparent;
+}
+
+.in-sidebar .profile-name {
+  flex: 1;
+  text-align: left;
+  color: var(--sidebar-text-active);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.in-sidebar .chevron {
+  color: var(--sidebar-text);
+}
+
+.in-sidebar .dropdown-menu {
+  top: auto;
+  bottom: calc(100% + 0.5rem);
+  right: auto;
+  left: 0;
+}
+
+.in-sidebar.collapsed .profile-button {
+  justify-content: center;
+  padding: 0.375rem 0;
+}
+
+.in-sidebar.collapsed .dropdown-menu {
+  bottom: 0;
+  left: calc(100% + 0.75rem);
 }
 </style>
