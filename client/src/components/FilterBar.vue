@@ -101,18 +101,13 @@ export default {
 </script>
 
 <style scoped>
+/* Stickiness comes from the app header in App.vue that wraps this bar. */
 .filters-bar {
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-  padding: 0.75rem 0;
-  position: sticky;
-  top: 70px;
-  z-index: 90;
+  background: var(--surface, #ffffff);
+  padding: 0.625rem 0;
 }
 
 .filters-container {
-  max-width: 1600px;
-  margin: 0 auto;
   padding: 0 2rem;
   display: flex;
   align-items: center;
@@ -121,8 +116,9 @@ export default {
 
 .filters-grid {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.625rem 1.25rem;
   flex: 1;
 }
 
@@ -140,9 +136,10 @@ export default {
 }
 
 .filter-select {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border-strong, #cbd5e1);
+  border-radius: var(--radius-sm, 6px);
   font-size: 0.813rem;
   color: #0f172a;
   background: white;
@@ -166,7 +163,8 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.4rem;
+  width: 36px;
+  height: 36px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 6px;

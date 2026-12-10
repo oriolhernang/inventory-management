@@ -6,6 +6,14 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
+    reports: 'レポート',
+    sections: {
+      operations: 'オペレーション',
+      analytics: '分析'
+    },
+    collapseSidebar: 'サイドバーを折りたたむ',
+    expandSidebar: 'サイドバーを展開',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -126,6 +134,45 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
+    },
+    submittedOrders: {
+      title: '送信済み発注',
+      description: '補充発注タブから送信された発注',
+      submitted: '送信済み',
+      leadTime: 'リードタイム',
+      leadTimeDays: '{days}日'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算内で需要予測に基づき補充する品目を提案します',
+    budget: '予算',
+    budgetHint: '利用可能な予算を設定してください。需要の増加が大きい品目から優先的に割り当てられます。',
+    maxBudget: 'すべての増加分を補充する費用: {amount}',
+    filtersNote: '需要予測は倉庫やカテゴリ別ではないため、グローバルフィルターはこのページには適用されません。',
+    totalCost: '発注合計',
+    remaining: '残り予算',
+    itemsToRestock: '補充品目数',
+    recommendations: '推奨品目',
+    noRecommendations: '予算を増やすと推奨品目が表示されます。',
+    partial: '一部',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    orderPlaced: '発注 {number} を送信しました。{days}日後に納品予定です。',
+    viewOrders: '注文で表示',
+    orderFailed: '発注できませんでした: {message}',
+    table: {
+      item: '品目',
+      sku: 'SKU',
+      trend: '傾向',
+      demandIncrease: '需要増加',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      supplier: 'サプライヤー',
+      leadTime: 'リードタイム'
     }
   },
 
