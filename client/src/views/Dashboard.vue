@@ -312,7 +312,7 @@ export default {
     BacklogDetailModal,
   },
   setup() {
-    const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
+    const { t, currentCurrency, currentLocale, translateProductName, translateWarehouse } = useI18n()
     const loading = ref(true)
     const error = ref(null)
     const summary = ref({})
@@ -563,17 +563,15 @@ export default {
         loading.value = true
         const filters = getCurrentFilters()
 
-        const [summaryData, ordersData, inventoryData, backlogData] = await Promise.all([
+        // Inventory and backlog are not affected by period/status, so they are
+        // loaded separately (loadInventory on warehouse/category change, loadBacklog once).
+        const [summaryData, ordersData] = await Promise.all([
           api.getDashboardSummary(filters),
-          api.getOrders(filters),
-          api.getInventory(filters),
-          api.getBacklog()
+          api.getOrders(filters)
         ])
 
         summary.value = summaryData
         allOrders.value = ordersData
-        inventoryItems.value = inventoryData
-        allBacklogItems.value = backlogData
       } catch (err) {
         error.value = 'Failed to load dashboard data: ' + err.message
       } finally {
@@ -632,12 +630,19 @@ export default {
       return priorityMap[priority] || priority
     }
 
+    // Build the Intl.DateTimeFormat once per locale (recomputed only when the language
+    // changes) instead of calling useI18n() for every row.
+    const dateFormatter = computed(() => new Intl.DateTimeFormat(
+      currentLocale.value === 'ja' ? 'ja-JP' : 'en-US',
+      { month: 'short', day: 'numeric', year: 'numeric' }
+    ))
+
     const formatDate = (dateString) => {
       if (!dateString) return '-'
-      const { currentLocale } = useI18n()
-      const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
       const date = new Date(dateString)
-      return date.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })
+      // Intl format() throws on invalid dates; keep toLocaleDateString's 'Invalid Date' output
+      if (isNaN(date.getTime())) return 'Invalid Date'
+      return dateFormatter.value.format(date)
     }
 
     const showProductDetail = (product) => {
@@ -672,12 +677,38 @@ export default {
       showPOModal.value = false
     }
 
+    // /api/inventory only accepts warehouse and category
+    const loadInventory = async () => {
+      try {
+        const { warehouse, category } = getCurrentFilters()
+        inventoryItems.value = await api.getInventory({ warehouse, category })
+      } catch (err) {
+        error.value = 'Failed to load dashboard data: ' + err.message
+      }
+    }
+
+    // /api/backlog takes no filters; fetched once on mount
+    const loadBacklog = async () => {
+      try {
+        allBacklogItems.value = await api.getBacklog()
+      } catch (err) {
+        error.value = 'Failed to load dashboard data: ' + err.message
+      }
+    }
+
     // Watch for filter changes and reload data
     watch([selectedPeriod, selectedLocation, selectedCategory, selectedStatus], () => {
       loadData()
     })
 
-    onMounted(loadData)
+    // Inventory depends only on warehouse and category
+    watch([selectedLocation, selectedCategory], loadInventory)
+
+    onMounted(() => {
+      loadData()
+      loadInventory()
+      loadBacklog()
+    })
 
     return {
       t,

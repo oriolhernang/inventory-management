@@ -137,7 +137,7 @@ import { formatCurrencyWithDecimals } from '../utils/currency'
 export default {
   name: 'Orders',
   setup() {
-    const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
+    const { t, currentCurrency, currentLocale, translateProductName, translateCustomerName } = useI18n()
 
     const currencySymbol = computed(() => {
       return currentCurrency.value === 'JPY' ? '¥' : '$'
@@ -193,14 +193,18 @@ export default {
       return statusMap[status] || 'info'
     }
 
+    // Build the Intl.DateTimeFormat once per locale (recomputed only when the language
+    // changes) instead of calling useI18n() and re-creating a formatter for every row.
+    const dateFormatter = computed(() => new Intl.DateTimeFormat(
+      currentLocale.value === 'ja' ? 'ja-JP' : 'en-US',
+      { year: 'numeric', month: 'short', day: 'numeric' }
+    ))
+
     const formatDate = (dateString) => {
-      const { currentLocale } = useI18n()
-      const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
-      return new Date(dateString).toLocaleDateString(locale, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      })
+      const date = new Date(dateString)
+      // Intl format() throws on invalid dates; keep toLocaleDateString's 'Invalid Date' output
+      if (isNaN(date.getTime())) return 'Invalid Date'
+      return dateFormatter.value.format(date)
     }
 
     // Restock orders submitted from the Restocking tab. They are not customer orders,

@@ -119,7 +119,7 @@ import { useI18n } from '../composables/useI18n'
 export default {
   name: 'Demand',
   setup() {
-    const { t } = useI18n()
+    const { t, currentLocale } = useI18n()
     const loading = ref(true)
     const error = ref(null)
     const allForecasts = ref([])
@@ -139,6 +139,7 @@ export default {
       return allForecasts.value.filter(f => validSkus.has(f.item_sku))
     })
 
+    // /api/demand takes no filters: fetched once on mount
     const loadForecasts = async () => {
       try {
         loading.value = true
@@ -161,10 +162,21 @@ export default {
       }
     }
 
-    // Watch for filter changes and reload data
-    watch([selectedLocation, selectedCategory], () => {
-      loadForecasts()
-    })
+    // Only inventory (used to filter forecasts by SKU) depends on warehouse/category
+    const loadInventory = async () => {
+      try {
+        const filters = getCurrentFilters()
+        inventoryItems.value = await api.getInventory({
+          warehouse: filters.warehouse,
+          category: filters.category
+        })
+      } catch (err) {
+        error.value = 'Failed to load demand forecasts: ' + err.message
+      }
+    }
+
+    // Watch for filter changes and reload only the filter-dependent data
+    watch([selectedLocation, selectedCategory], loadInventory)
 
     const getForecastsByTrend = (trend) => {
       return forecasts.value.filter(f => f.trend === trend)
@@ -191,7 +203,6 @@ export default {
 
     const translatePeriod = (period) => {
       // Period values like "Next 3 months", "Q1 2025", "30 days", etc.
-      const { currentLocale } = useI18n()
       if (currentLocale.value === 'ja') {
         return period
           .replace(/Next\s+/i, '次の')
